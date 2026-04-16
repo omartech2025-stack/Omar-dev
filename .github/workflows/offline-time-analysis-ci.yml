@@ -1,0 +1,30 @@
+name: Offline Time Analysis CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Syntax check scripts
+        run: |
+          python -m py_compile scripts/analyze_time_trace.py gui/time_trace_gui.py
+
+      - name: CLI help smoke test
+        run: |
+          python scripts/analyze_time_trace.py --help
+
+      - name: Validate workflow docs mention automation
+        run: |
+          grep -q "Automation and GUI Launcher" TIME_SYNC_REPORT.md
